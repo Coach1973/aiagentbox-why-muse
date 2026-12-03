@@ -526,8 +526,7 @@ footer{background:#060d18;color:#c8d6e2;padding:64px 20px 40px;font-size:22px}
   var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var dotBtns=secs.map(function(s,i){
     if(!s.id){s.id="sec-"+i}
-    var h=s.querySelector("h1,h2");
-    var label=s.classList.contains("hero")?"開場":h.textContent.replace(/\s+/g,"").slice(0,6);
+    var label=["開場","比較表","升級包","四個理由","20 個不同","常見質疑","結尾"][i]||s.querySelector("h1,h2").textContent.replace(/\s+/g,"").slice(0,4);
     var b=document.createElement("button");
     b.type="button";b.setAttribute("aria-label","跳到"+label);
     b.innerHTML="<i>"+label+"</i>";
