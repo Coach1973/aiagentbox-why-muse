@@ -141,6 +141,13 @@ table.choice{width:100%;table-layout:fixed;border-collapse:separate;border-spaci
 .progress{position:fixed;top:0;left:0;height:6px;background:var(--amber);z-index:120;width:0}
 .top-btn{position:fixed;right:22px;bottom:22px;z-index:110;width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;border:0;font-size:30px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.3);display:none}
 .top-btn.show{display:block}
+/* 段落導覽小圓點（⑲自動長出） */
+.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:115;display:flex;flex-direction:column;gap:14px}
+.dots button{position:relative;width:14px;height:14px;border-radius:50%;border:2px solid var(--teal);background:rgba(255,255,255,.65);padding:0;cursor:pointer}
+.dots button.on{background:var(--teal);transform:scale(1.25)}
+.dots button i{position:absolute;right:26px;top:50%;transform:translateY(-50%);font-style:normal;white-space:nowrap;background:var(--navy);color:#fff;font-size:18px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+.dots button:hover i,.dots button.on i{opacity:1}
+@media(max-width:1280px){.dots{display:none}}
 /* 動畫進場 */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
@@ -200,7 +207,7 @@ footer{background:#060d18;color:#c8d6e2;padding:64px 20px 40px;font-size:22px}
 <!-- 判定：網頁＝B（理由：行銷網頁） -->
 <header class="nav">
   <div class="nav-in">
-    <a class="logo" href="https://aiagentbox.top/" style="text-decoration:none">盒裝<b>特助</b><span>地端人工智慧・私有開源</span></a>
+    <a class="logo" href="https://event.bymyway.com/curated/aiagentbox-muse/" style="text-decoration:none">盒裝<b>特助</b><span>地端人工智慧・私有開源</span></a>
     <nav class="nav-links" aria-label="主選單">
       <a href="#compare">四種選擇</a>
       <a href="#upgrade">升級包</a>
@@ -216,7 +223,7 @@ footer{background:#060d18;color:#c8d6e2;padding:64px 20px 40px;font-size:22px}
   </div>
 </header>
 <!-- 主視覺 -->
-<section class="hero" style="padding-top:90px">
+<section class="hero" id="top" style="padding-top:90px">
   <div class="hero-grid">
     <div>
       <span class="eyebrow">第二頁 · 為什麼是盒子？</span>
@@ -480,6 +487,7 @@ footer{background:#060d18;color:#c8d6e2;padding:64px 20px 40px;font-size:22px}
   </div>
 </footer>
 <button class="top-btn" id="topBtn" type="button" aria-label="回到頂端">↑</button>
+<nav class="dots" id="dots" aria-label="段落導覽"></nav>
 <script>
 (function(){
   "use strict";
@@ -512,6 +520,32 @@ footer{background:#060d18;color:#c8d6e2;padding:64px 20px 40px;font-size:22px}
   /* 滾動進場 */
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
   document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+  /* 段落導覽小圓點（⑲自動長出） */
+  var dotsBox=document.getElementById("dots");
+  var secs=[...document.querySelectorAll("section")].filter(function(s){return s.querySelector("h1,h2")});
+  var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dotBtns=secs.map(function(s,i){
+    if(!s.id){s.id="sec-"+i}
+    var h=s.querySelector("h1,h2");
+    var label=s.classList.contains("hero")?"開場":h.textContent.replace(/\s+/g,"").slice(0,6);
+    var b=document.createElement("button");
+    b.type="button";b.setAttribute("aria-label","跳到"+label);
+    b.innerHTML="<i>"+label+"</i>";
+    b.addEventListener("click",function(){
+      document.getElementById(s.id).scrollIntoView({behavior:reduceMotion?"auto":"smooth"});
+    });
+    dotsBox.appendChild(b);
+    return b;
+  });
+  var spy=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var idx=secs.indexOf(e.target);
+        dotBtns.forEach(function(b,j){b.classList.toggle("on",j===idx)});
+      }
+    });
+  },{rootMargin:"-40% 0px -55% 0px"});
+  secs.forEach(function(s){spy.observe(s)});
   /* 進度條＋回頂 */
   var prog=document.getElementById("progress"),topBtn=document.getElementById("topBtn");
   function onScroll(){
